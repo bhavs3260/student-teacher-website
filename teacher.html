@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Teacher Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f7fb;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.container {
+    padding: 30px;
+}
+
+input {
+    padding: 8px;
+    margin-right: 10px;
+}
+
+button {
+    padding: 8px 15px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>👩‍🏫 Teacher Emotion Dashboard</header>
+
+<div class="container">
+
+<div id="startSection">
+    <input type="text" id="topicInput" placeholder="Enter Topic">
+    <button onclick="startDashboard()">Start</button>
+</div>
+
+<div id="dashboardSection" style="display:none;">
+    <h3 id="topicTitle"></h3>
+    <canvas id="emotionChart"></canvas>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Emotion</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+let chart;
+
+function startDashboard() {
+
+    let topic = document.getElementById("topicInput").value;
+
+    if (topic === "") {
+        alert("Enter topic");
+        return;
+    }
+
+    document.getElementById("startSection").style.display = "none";
+    document.getElementById("dashboardSection").style.display = "block";
+    document.getElementById("topicTitle").innerText =
+        "Current Topic: " + topic;
+
+    const ctx = document.getElementById("emotionChart").getContext("2d");
+
+    chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: ["Happy","Confused","Sleepy","Attentive","Bored"],
+            datasets: [{
+                label: "Emotion Count",
+                data: [0,0,0,0,0]
+            }]
+        }
+    });
+
+    setInterval(updateDashboard, 3000);
+}
+
+function updateDashboard() {
+
+    let data = JSON.parse(localStorage.getItem("classData")) || {};
+
+    let counts = {
+        Happy:0,
+        Confused:0,
+        Sleepy:0,
+        Attentive:0,
+        Bored:0
+    };
+
+    let tableBody = document.getElementById("studentTable");
+    tableBody.innerHTML = "";
+
+    for (let student in data) {
+        let emotion = data[student];
+        counts[emotion]++;
+
+        tableBody.innerHTML += `
+            <tr>
+                <td>${student}</td>
+                <td>${emotion}</td>
+            </tr>
+        `;
+    }
+
+    chart.data.datasets[0].data = Object.values(counts);
+    chart.update();
+}
+</script>
+
+</body>
+</html>

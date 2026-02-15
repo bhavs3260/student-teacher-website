@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Emotion Adaptive Classroom - Student</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #e0f2fe, #f8fafc);
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.card {
+    background: white;
+    width: 500px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+input {
+    padding: 10px;
+    width: 80%;
+    margin-bottom: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+video {
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 3px solid #2563eb;
+}
+
+.alert {
+    margin-top: 15px;
+    font-weight: bold;
+    color: red;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎓 Emotion Adaptive Virtual Classroom</header>
+
+<div class="container">
+<div class="card">
+
+<div id="loginSection">
+    <h2>Student Login</h2>
+    <input type="text" id="studentName" placeholder="Enter your name">
+    <br>
+    <button onclick="startClass()">Join Class</button>
+</div>
+
+<div id="classSection" style="display:none;">
+    <h3 id="welcomeText"></h3>
+    <video id="video" width="400" height="300" autoplay muted></video>
+    <h3 id="emotionText"></h3>
+    <div class="alert" id="alertBox"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let emotions = ["Happy", "Confused", "Sleepy", "Attentive", "Bored"];
+let studentName;
+
+function startClass() {
+
+    studentName = document.getElementById("studentName").value;
+
+    if (studentName === "") {
+        alert("Please enter your name");
+        return;
+    }
+
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("classSection").style.display = "block";
+    document.getElementById("welcomeText").innerText =
+        "Welcome, " + studentName;
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+        document.getElementById("video").srcObject = stream;
+    });
+
+    setInterval(generateEmotion, 3000);
+}
+
+function generateEmotion() {
+
+    let randomEmotion =
+        emotions[Math.floor(Math.random() * emotions.length)];
+
+    document.getElementById("emotionText").innerText =
+        "Current Emotion: " + randomEmotion;
+
+    let alertBox = document.getElementById("alertBox");
+
+    if (randomEmotion === "Sleepy") {
+        alertBox.innerText = "⚠ You look sleepy! Stay focused.";
+    } else if (randomEmotion === "Bored") {
+        alertBox.innerText = "⚠ Try to concentrate!";
+    } else {
+        alertBox.innerText = "";
+    }
+
+    let data = JSON.parse(localStorage.getItem("classData")) || {};
+    data[studentName] = randomEmotion;
+    localStorage.setItem("classData", JSON.stringify(data));
+}
+</script>
+
+</body>
+</html>
